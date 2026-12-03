@@ -76,38 +76,18 @@ This lab introduces scanning, the stage between reconnaissance and exploitation.
 
 The tools were updated with `sudo apt update`, which fetched the package lists and reported [number] upgradable packages.
 
-![Figure 1: Updating the package lists with sudo apt update](images/figure-01.png)
-
-*Figure 1: Updating the package lists with `sudo apt update`*
 
 A folder named `lab` and a sub-folder `http-server` were created, an `index.html` page was written, and a Python web server was started on port 8000 to act as the scan target. The server printed `Serving HTTP on 0.0.0.0 port 8000` and was left running in its own terminal.
+<img width="885" height="487" alt="Screenshot 2026-11-30 215633" src="https://github.com/user-attachments/assets/c51576a4-4188-496f-b641-e79d31a49b30" />
 
-```bash
-sudo apt update
-mkdir lab && cd lab && mkdir http-server && cd http-server
-echo "<html><body><h1>Welcome to the Nmap Lab</h1></body></html>" > index.html
-python3 -m http.server 8000
-```
-
-![Figure 2: Creating the folders, the web page, and starting the server](images/figure-02.png)
-
-*Figure 2: Creating the folders, the web page, and starting the server on port 8000*
 
 ### 3.2 Scanning localhost
 
 From a second terminal, the first scan was `nmap -p 8000 localhost`. It reported that the host is up and that 8000/tcp is open with the service label `http-alt`. Nmap derives this label from its port-number table, so at this point it has not yet identified the actual software. The scan was then repeated with three options.
+<img width="854" height="456" alt="Screenshot 2026-11-30 215959" src="https://github.com/user-attachments/assets/cebe17a0-26bd-48aa-aa32-19775b35943e" />
+<img width="666" height="277" alt="Screenshot 2026-11-30 220310" src="https://github.com/user-attachments/assets/f1019d7d-09fc-4d23-bd42-fe1aeadc8000" />
+<img width="569" height="238" alt="Screenshot 2026-11-30 220336" src="https://github.com/user-attachments/assets/cb36c8cf-6021-41cf-bb15-c1e07c3b2af9" />
 
-![Figure 3: nmap -p 8000 localhost, then nmap -sV -p 8000 localhost](images/figure-03.png)
-
-*Figure 3: `nmap -p 8000 localhost`, followed by `nmap -sV -p 8000 localhost`*
-
-![Figure 4: nmap -v -p 8000 localhost](images/figure-04.png)
-
-*Figure 4: `nmap -v -p 8000 localhost` (verbose output)*
-
-![Figure 5: nmap -sT -p 8000 localhost](images/figure-05.png)
-
-*Figure 5: `nmap -sT -p 8000 localhost` (TCP connect scan)*
 
 | Option | What the output showed | Difference from the basic scan |
 |---|---|---|
@@ -122,17 +102,7 @@ There are differences in the amount of information, but not in the port state. P
 
 The same features were used on scanme.nmap.org, first on the first 100 ports and then on ports 1 to 1000.
 
-![Figure 6: nmap -p 1-100 scanme.nmap.org](images/figure-06.png)
-
-*Figure 6: `nmap -p 1-100 scanme.nmap.org`*
-
-![Figure 7: nmap -p 1-1000 scanme.nmap.org](images/figure-07.png)
-
-*Figure 7: `nmap -p 1-1000 scanme.nmap.org`*
-
-![Figure 8: nmap -sV -p 1-1000 scanme.nmap.org](images/figure-08.png)
-
-*Figure 8: `nmap -sV -p 1-1000 scanme.nmap.org`*
+<img width="714" height="452" alt="image" src="https://github.com/user-attachments/assets/7937de2a-31b3-430f-a807-55faa3a2751d" />
 
 | Scan | Time | Result |
 |---|---|---|
@@ -145,16 +115,7 @@ Scanning 1000 ports took far longer than 100 ports, and version detection took l
 ### 3.4 Other Nmap Features
 
 The help screen (`nmap --help`) was reviewed to find further options.
-
-![Figure 9: nmap --help](images/figure-09.png)
-
-*Figure 9: `nmap --help`*
-
-Fast scan (`-F`, top 100 ports), timing (`-T4`) and OS detection (`-O`) were then tested against scanme.nmap.org. The OS detection scan found ports 22 and 80 open, many filtered ports, and several closed ports. [Describe your OS guess.] If Nmap guesses Oracle VirtualBox / Slirp NAT, this describes the virtual machine's own NAT network rather than the real target, because the NAT engine sits between the VM and the internet and interferes with fingerprinting. OS detection from a remote host is therefore only a best-effort estimate.
-
-![Figure 10: OS detection against scanme.nmap.org](images/figure-10.png)
-
-*Figure 10: OS detection (`-O`) against scanme.nmap.org*
+<img width="717" height="431" alt="image" src="https://github.com/user-attachments/assets/f22b0872-61c3-45ae-838d-f51371adda99" />
 
 ---
 
@@ -162,9 +123,8 @@ Fast scan (`-F`, top 100 ports), timing (`-T4`) and OS detection (`-O`) were the
 
 Metasploit was started with `sudo msfconsole`.
 
-![Figure 11: Starting msfconsole](images/figure-11.png)
+<img width="898" height="582" alt="Screenshot 2026-12-01 122204" src="https://github.com/user-attachments/assets/326af81b-1cee-4658-b8c5-8bb34b78e5e5" />
 
-*Figure 11: Starting msfconsole*
 
 The `search portscan` command listed the available scanner modules, including ftpbounce, xmas, ack, tcp and syn. The SYN scanner (`auxiliary/scanner/portscan/syn`) was selected and configured to match the Nmap target: `RHOSTS 127.0.0.1`, `PORTS 8000` and `THREADS 20`, then started with `run`.
 
@@ -177,10 +137,7 @@ set PORTS 8000
 set THREADS 20
 run
 ```
-
-![Figure 12: Searching for portscan modules and running the SYN scanner](images/figure-12.png)
-
-*Figure 12: Searching for portscan modules and running the SYN scanner*
+<img width="872" height="644" alt="Screenshot 2026-12-01 122309" src="https://github.com/user-attachments/assets/20c249e7-ccad-467b-983b-05065d5e0b37" />
 
 ### Result and Comparison with Nmap
 
@@ -206,19 +163,14 @@ The capture contains 41 packets, all ICMP echo (ping) traffic between 172.24.20.
 U1VDVEYyMDIze2FpX2lzX2Nvb2x9
 ```
 
-![Figure 13: Frame 37 in Wireshark](images/figure-13.png)
-
-*Figure 13: Frame 37 in Wireshark with the Base64 string in the data bytes*
+<img width="837" height="582" alt="Screenshot 2026-12-01 131920" src="https://github.com/user-attachments/assets/d81b84af-406f-4947-9023-e88d2e6d70d1" />
+<img width="834" height="587" alt="Screenshot 2026-12-01 132027" src="https://github.com/user-attachments/assets/657a3636-3a32-4ee9-8822-f21f2a3cb30c" />
 
 The string uses only letters, digits and plus/slash characters, which is typical of Base64. It was decoded in the terminal:
 
-```bash
-echo 'U1VDVEYyMDIze2FpX2lzX2Nvb2x9' | base64 -d
-```
 
-![Figure 14: Decoding the Base64 string](images/figure-14.png)
-
-*Figure 14: Decoding the Base64 string*
+<img width="574" height="76" alt="Screenshot 2026-12-01 132135" src="https://github.com/user-attachments/assets/10d6ee39-9382-4803-b0b6-a36fa1da6473" />
+Figure 14: Decoding the Base64 string*
 
 **Flag: `SUCTF2023{ai_is_cool}`**
 
@@ -228,33 +180,26 @@ The flag was hidden in the data field of an ICMP packet. Attackers can use ICMP 
 
 The capture contains 794 packets. Most are ordinary ICMP pings, so the analysis focused on the TCP conversations. Applying the `ftp` filter showed a complete FTP session. The client logged in as the user `anonymous` with a blank password and received `230 Login OK`. It asked for the size of `global_thermonuclear_war.gamerules.txt` (29 bytes), switched to passive mode, and downloaded the file with `RETR`.
 
-![Figure 15: Filtering for FTP traffic in Wireshark](images/figure-15.png)
-
-*Figure 15: Filtering for FTP traffic in Wireshark*
+<img width="843" height="641" alt="Screenshot 2026-12-01 132229" src="https://github.com/user-attachments/assets/6f8a8594-1069-4ee7-aaf4-3cac82daedaf" />
 
 Following the control connection (`tcp.stream eq 1`) showed the whole conversation in plain text. The server reply `227 Entering Passive Mode (171,64,20,62,147,65)` gives the data port: 147 x 256 + 65 = 37697.
 
-![Figure 16: Follow TCP Stream, stream 1](images/figure-16.png)
-
-*Figure 16: Follow TCP Stream for the FTP control connection (stream 1)*
+<img width="847" height="599" alt="Screenshot 2026-12-01 132519" src="https://github.com/user-attachments/assets/5ac32943-d624-49b9-b8ed-8f77e089d36f" />
 
 Following the data connection on port 37697 (`tcp.stream eq 2`) revealed the content of the downloaded file, which is a single link.
 
-![Figure 17: FTP data stream containing the link](images/figure-17.png)
-
-*Figure 17: FTP data stream (stream 2) containing the link*
+<img width="978" height="602" alt="Screenshot 2026-12-01 132656" src="https://github.com/user-attachments/assets/acf8c5aa-3654-47a6-9b67-709bf8908cf7" />
 
 Opening the link led to a Google Doc named Club Tux that contained a row of unusual symbols. Boxes with a cross or a circle and L-shaped lines match a Tic-Tac-Toe (noughts and crosses) substitution cipher, which fits the capture's theme, as it also contained a conversation about tic-tac-toe.
 
-![Figure 18: The Club Tux Google Doc](images/figure-18.png)
-
-*Figure 18: The Club Tux Google Doc with the symbol message*
+<img width="976" height="662" alt="Screenshot 2026-12-01 133007" src="https://github.com/user-attachments/assets/ebc997e5-ac5f-47c3-80ee-d446b668c181" />
 
 The symbols were entered into the dCode Tic-Tac-Toe Cipher decoder, which returned `EXMACHINAAVA`.
 
-![Figure 19: Decoding with dCode](images/figure-19.png)
+<img width="600" height="75" alt="Screenshot 2026-12-01 133537" src="https://github.com/user-attachments/assets/5826b103-0973-4171-a62e-297a91c8e86e" />
 
-*Figure 19: Decoding the symbols with the dCode Tic-Tac-Toe Cipher tool*
+<img width="275" height="160" alt="image" src="https://github.com/user-attachments/assets/75003ea7-3e01-454b-9d10-dce156a2681b" />
+
 
 The result was cross-checked in the terminal. tshark reproduced the same follow-stream output for stream 2, and the `strings` command found the URL in the raw capture. The Club Tux text also contained a list of ASCII character codes (`char(69) char(88) char(77)` and so on). Converting them with `grep` and `awk` gave the same text, which confirms the decoding.
 
@@ -285,14 +230,11 @@ The Nmap output lists five services:
 | 445/tcp | microsoft-ds | Windows 7 Professional 7601 Service Pack 1 |
 
 searchsploit was used to look up each version in the Exploit-DB database.
-
-![Figure 21: searchsploit results for vsftpd, OpenSSH and Apache](images/figure-21.png)
-
-*Figure 21: searchsploit results for vsftpd 2.3.4, OpenSSH 5.3 and Apache 2.2.8*
-
-![Figure 22: searchsploit results for MS17-010](images/figure-22.png)
-
-*Figure 22: searchsploit results for MS17-010*
+<img width="1347" height="500" alt="Screenshot 2026-12-01 133912" src="https://github.com/user-attachments/assets/047a3fcc-b90d-4814-b721-d3720e2daca1" />
+<img width="1348" height="560" alt="Screenshot 2026-12-01 133942" src="https://github.com/user-attachments/assets/661e0096-eb4a-48ac-9cc5-8a9efb1a41be" />
+<img width="1360" height="272" alt="Screenshot 2026-12-01 134010" src="https://github.com/user-attachments/assets/d64a7416-e1df-4dc8-825f-6f112899a074" />
+<img width="1336" height="547" alt="Screenshot 2026-12-01 140230" src="https://github.com/user-attachments/assets/096c0f6f-a41f-421d-a782-ff458db3c313" />
+<img width="1358" height="604" alt="Screenshot 2026-12-01 140624" src="https://github.com/user-attachments/assets/3527451f-dd18-4f70-ac26-1e109b7e03bd" />
 
 **1. What can an attacker do with each port?**
 
@@ -355,7 +297,7 @@ Different operating systems start with different default Time To Live (TTL) valu
 ### 5.5 Question 5: Nessus File Analysis (Ghostcat)
 
 `Network_Scan.nessus` was analysed. The file contains one scanned host, 192.168.232.139, with 9 Critical, 7 High, 30 Medium, 6 Low and 131 Info findings. The finding named Apache Tomcat AJP Connector Request Injection (Ghostcat), plugin 134862, was examined.
-
+BELUM BUAT LAGI
 ![Figure 23: Parsing Network_Scan.nessus](images/figure-23.png)
 
 *Figure 23: Parsing `Network_Scan.nessus` for Ghostcat and running searchsploit*
