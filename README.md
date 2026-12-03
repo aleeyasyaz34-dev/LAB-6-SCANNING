@@ -3,13 +3,13 @@ Network and Port Scanning, Packet Analysis and Vulnerability Interpretation Vuln
 # Lab 6: Scanning
 
 **Name:** ALEEYA SYAZREENA BINTI MOHD RIJAL
-**Class:** [ L01-B01 ]
+**Class:**  L01-B01 
 
 ---
 
 ## Introduction
 
-Scanning is the stage of a vulnerability assessment that sits between reconnaissance (gathering an initial target such as a domain or IP address) and exploitation (actively attacking a discovered weakness). Where reconnaissance answers "what exists?", scanning answers "what is actually running, and is it exposed?" It turns a bare IP address into actionable data such as open ports, running services, software versions and operating system clues.
+Scanning is the stage of a vulnerability assessment that sits between reconnaissance and exploitation . Where reconnaissance answers "what exists?", scanning answers "what is actually running, and is it exposed?" It turns a bare IP address into actionable data such as open ports, running services, software versions and operating system clues.
 
 This report documents a hands-on scanning exercise in three parts:
 
@@ -45,7 +45,7 @@ This lab introduces scanning, the stage between reconnaissance and exploitation.
 
 | Task | Result |
 |---|---|
-| Lab A: Nmap (localhost) | Port 8000/tcp open; `-sV` identified SimpleHTTPServer 0.6 (Python [version]) |
+| Lab A: Nmap (localhost) | Port 8000/tcp open; `-sV` identified SimpleHTTPServer 0.6 (Python [3.14.7]) |
 | Lab A: Nmap (scanme.nmap.org) | Ports 22 (OpenSSH 6.6.1p1) and 80 (Apache httpd 2.4.7) open |
 | Lab B: Metasploit SYN scan | [Your result: open port listed or not] |
 | Lab C, packet1.pcap | Flag: `SUCTF2023{ai_is_cool}` |
@@ -61,8 +61,8 @@ This lab introduces scanning, the stage between reconnaissance and exploitation.
 | Component | Details |
 |---|---|
 | Operating system | Kali Linux (rolling) virtual machine |
-| Nmap | Version [your version] |
-| Metasploit Framework | [your version] (msfconsole) |
+| Nmap | Version [7.99] |
+| Metasploit Framework | [6.5.3-dev] (msfconsole) |
 | Packet analysis | Wireshark and tshark |
 | Exploit lookup | searchsploit (Exploit-DB) |
 | Cipher decoding | dCode Tic-Tac-Toe Cipher tool (online) |
@@ -75,6 +75,7 @@ This lab introduces scanning, the stage between reconnaissance and exploitation.
 ### 3.1 Preparing the Target
 
 The tools were updated with `sudo apt update`, which fetched the package lists and reported [number] upgradable packages.
+<img width="777" height="350" alt="image" src="https://github.com/user-attachments/assets/4ff056f7-9d38-44ed-8b0b-1283c5c340b8" />
 
 
 A folder named `lab` and a sub-folder `http-server` were created, an `index.html` page was written, and a Python web server was started on port 8000 to act as the scan target. The server printed `Serving HTTP on 0.0.0.0 port 8000` and was left running in its own terminal.
@@ -91,10 +92,10 @@ From a second terminal, the first scan was `nmap -p 8000 localhost`. It reported
 
 | Option | What the output showed | Difference from the basic scan |
 |---|---|---|
-| `-p 8000` | 8000/tcp open http-alt; finished in [time] s | Baseline: state and a port-table label only |
-| `-sV` | 8000/tcp open http SimpleHTTPServer 0.6 (Python [version]); finished in [time] s | Adds a VERSION column. Nmap probed the service, so it reports the real software rather than a label. The scan took longer. |
+| `-p 8000` | 8000/tcp open http-alt; finished in [0.22] s | Baseline: state and a port-table label only |
+| `-sV` | 8000/tcp open http SimpleHTTPServer 0.6 (Python [version]); finished in [58.18] s | Adds a VERSION column. Nmap probed the service, so it reports the real software rather than a label. The scan took longer. |
 | `-v` | Same open port, plus progress lines such as "Initiating SYN Stealth Scan" and "Discovered open port 8000/tcp", and packet counts | Same result with extra detail about what Nmap is doing |
-| `-sT` | 8000/tcp open http-alt; finished in [time] s | Same open/closed result. A connect scan completes the full TCP three-way handshake. |
+| `-sT` | 8000/tcp open http-alt; finished in [2.06] s | Same open/closed result. A connect scan completes the full TCP three-way handshake. |
 
 There are differences in the amount of information, but not in the port state. Port 8000 is open in every scan. Only `-sV` changes the content of the result by adding service and version detection, `-v` adds progress detail, and `-sT` changes how the scan is performed (full handshake) without changing what is reported.
 
@@ -106,9 +107,9 @@ The same features were used on scanme.nmap.org, first on the first 100 ports and
 
 | Scan | Time | Result |
 |---|---|---|
-| `-p 1-100` | [time] s | Ports 22 (ssh) and 80 (http) open; most others closed (reset); a few filtered ports |
-| `-p 1-1000` | [time] s | 22/tcp ssh and 80/tcp http open; [number] filtered (no response) and [number] closed (reset) |
-| `-sV -p 1-1000` | [time] s | 22/tcp OpenSSH 6.6.1p1 Ubuntu 2ubuntu2.13 (protocol 2.0); 80/tcp Apache httpd 2.4.7 (Ubuntu); service info: OS Linux |
+| `-p 1-100` | [2.54] s | Ports 22 (ssh) and 80 (http) open; most others closed (reset); a few filtered ports |
+| `-p 1-1000` | [10.71] s | 22/tcp ssh and 80/tcp http open; did not list port 8000/tcp on loopback due to raw packet capture limitations, whereas Nmap detected it immediately  |
+| `-sV -p 1-1000` | [31.59] s | 22/tcp OpenSSH 6.6.1p1 Ubuntu 2ubuntu2.13 (protocol 2.0); 80/tcp Apache httpd 2.4.7 (Ubuntu); service info: OS Linux |
 
 Scanning 1000 ports took far longer than 100 ports, and version detection took longest because it sends extra probes to each open port. A closed port answers with a reset, while a filtered port gives no reply, which suggests a firewall is dropping the packets. Slightly different filtered and closed counts between scans are explained by network conditions and rate limiting on an internet target. The detected versions are old releases, which is useful for an attacker because they can be matched to known vulnerabilities.
 
@@ -141,7 +142,7 @@ run
 
 ### Result and Comparison with Nmap
 
-[Describe your result.] In the reference run, the module reported "Scanned 1 of 1 hosts (100% complete)" but did not print a "TCP OPEN 127.0.0.1:8000" line, unlike Nmap. The Metasploit SYN scanner builds raw packets and relies on capturing the replies, and raw SYN scanning on the loopback interface does not always work reliably. A Ruby warning about PCAPRUB::Pcap relates to this packet-capture library. A useful follow-up test is to repeat the scan with `auxiliary/scanner/portscan/tcp`, which uses normal connections.
+ In the reference run, the module reported "Scanned 1 of 1 hosts (100% complete)" but did not print a "TCP OPEN 127.0.0.1:8000" line, unlike Nmap. The Metasploit SYN scanner builds raw packets and relies on capturing the replies, and raw SYN scanning on the loopback interface does not always work reliably. A Ruby warning about PCAPRUB::Pcap relates to this packet-capture library. A useful follow-up test is to repeat the scan with `auxiliary/scanner/portscan/tcp`, which uses normal connections.
 
 | Feature | Nmap | Metasploit SYN scanner |
 |---|---|---|
@@ -198,6 +199,7 @@ The symbols were entered into the dCode Tic-Tac-Toe Cipher decoder, which return
 
 <img width="600" height="75" alt="Screenshot 2026-12-01 133537" src="https://github.com/user-attachments/assets/5826b103-0973-4171-a62e-297a91c8e86e" />
 
+
 <img width="275" height="160" alt="image" src="https://github.com/user-attachments/assets/75003ea7-3e01-454b-9d10-dce156a2681b" />
 
 
@@ -209,9 +211,6 @@ strings packet2.pcap | grep -i http
 grep -o '[0-9]\+' "Club Tux.txt" | awk '{printf "%c", $1}'; echo
 ```
 
-![Figure 20: Terminal verification](images/figure-20.png)
-
-*Figure 20: Terminal verification with tshark, strings and a character-code conversion*
 
 **Flag: `SUCTF2023{EXMACHINAAVA}`**
 
@@ -297,10 +296,9 @@ Different operating systems start with different default Time To Live (TTL) valu
 ### 5.5 Question 5: Nessus File Analysis (Ghostcat)
 
 `Network_Scan.nessus` was analysed. The file contains one scanned host, 192.168.232.139, with 9 Critical, 7 High, 30 Medium, 6 Low and 131 Info findings. The finding named Apache Tomcat AJP Connector Request Injection (Ghostcat), plugin 134862, was examined.
-BELUM BUAT LAGI
-![Figure 23: Parsing Network_Scan.nessus](images/figure-23.png)
 
-*Figure 23: Parsing `Network_Scan.nessus` for Ghostcat and running searchsploit*
+<img width="1194" height="647" alt="Screenshot 2026-12-03 195815" src="https://github.com/user-attachments/assets/2b2a0f69-335a-49ec-b43a-4c942ac05d4f" />
+
 
 | Question | Answer |
 |---|---|
